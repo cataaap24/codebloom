@@ -1,4 +1,5 @@
 import { LOGIN_PATH } from "@/const";
+import { currentPath, hardNavigate } from "@/lib/navigation";
 import { trpc } from "@/lib/trpc";
 import { TRPCClientError } from "@trpc/client";
 import { useCallback, useEffect, useMemo } from "react";
@@ -61,9 +62,9 @@ export function useAuth(options?: UseAuthOptions) {
     if (meQuery.isLoading || logoutMutation.isPending) return;
     if (state.user) return;
     if (typeof window === "undefined") return;
-    if (window.location.pathname === redirectPath) return;
+    if (currentPath() === redirectPath) return;
 
-    window.location.href = redirectPath;
+    hardNavigate(redirectPath);
   }, [
     redirectOnUnauthenticated,
     redirectPath,

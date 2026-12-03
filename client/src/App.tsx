@@ -1,7 +1,9 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Route, Router as WouterRouter, Switch } from "wouter";
+import { useHashLocation } from "wouter/use-hash-location";
+import { IS_LOCAL } from "./lib/mode";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
@@ -21,7 +23,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/entrar" component={Login} />
-      <Route path="/jardin/:token" component={PublicGarden} />
+      <Route path="/jardin/:token">{(params: { token: string }) => <PublicGarden params={params} />}</Route>
       <Route path="/dashboard">
         <AppLayout><Dashboard /></AppLayout>
       </Route>
@@ -55,7 +57,14 @@ function App() {
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster position="top-right" richColors />
-          <Router />
+          {/* GitHub Pages cannot rewrite deep links, so the static build routes by #hash. */}
+          {IS_LOCAL ? (
+            <WouterRouter hook={useHashLocation}>
+              <Router />
+            </WouterRouter>
+          ) : (
+            <Router />
+          )}
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

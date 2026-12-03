@@ -6,6 +6,9 @@ import { createRoot } from "react-dom/client";
 import superjson from "superjson";
 import App from "./App";
 import { LOGIN_PATH } from "./const";
+import { localLink } from "./lib/localLink";
+import { IS_LOCAL } from "./lib/mode";
+import { currentPath, hardNavigate } from "./lib/navigation";
 import "./index.css";
 
 const queryClient = new QueryClient();
@@ -17,9 +20,9 @@ const redirectToLoginIfUnauthorized = (error: unknown) => {
   const isUnauthorized = error.message === UNAUTHED_ERR_MSG;
 
   if (!isUnauthorized) return;
-  if (window.location.pathname === LOGIN_PATH) return;
+  if (currentPath() === LOGIN_PATH) return;
 
-  window.location.href = LOGIN_PATH;
+  hardNavigate(LOGIN_PATH);
 };
 
 queryClient.getQueryCache().subscribe(event => {
@@ -40,16 +43,18 @@ queryClient.getMutationCache().subscribe(event => {
 
 const trpcClient = trpc.createClient({
   links: [
-    httpBatchLink({
-      url: "/api/trpc",
-      transformer: superjson,
-      fetch(input, init) {
-        return globalThis.fetch(input, {
-          ...(init ?? {}),
-          credentials: "include",
-        });
-      },
-    }),
+    IS_LOCAL
+      ? localLink
+      : httpBatchLink({
+          url: "/api/trpc",
+          transformer: superjson,
+          fetch(input, init) {
+            return globalThis.fetch(input, {
+              ...(init ?? {}),
+              credentials: "include",
+            });
+          },
+        }),
   ],
 });
 

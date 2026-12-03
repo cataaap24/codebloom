@@ -1,254 +1,288 @@
-import { trpc } from "@/lib/trpc";
+import { Flower3D, StemFlower } from "@/components/Bloom";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { BookOpen, CheckSquare, Clock, Flame, Flower2, TrendingUp, ArrowRight, Plus } from "lucide-react";
-import { Link } from "wouter";
-import { format } from "date-fns";
-import { es } from "date-fns/locale";
-import { Progress } from "@/components/ui/progress";
+import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
-
-const PRIORITY_COLORS = {
-  high: "bg-red-100 text-red-600 border-red-200",
-  medium: "bg-amber-100 text-amber-600 border-amber-200",
-  low: "bg-emerald-100 text-emerald-600 border-emerald-200",
-};
-
-const LABEL_COLORS = {
-  course: "bg-lavender-light text-primary",
-  project: "bg-pink-light text-pink-600",
-  practice: "bg-sky-light text-sky-600",
-};
+import { format, isPast, isToday, isTomorrow } from "date-fns";
+import { es } from "date-fns/locale";
+import { Check, Clock, Flame, Plus, Sprout } from "lucide-react";
+import { toast } from "sonner";
+import { Link } from "wouter";
 
 const LABEL_NAMES = { course: "Curso", project: "Proyecto", practice: "Práctica" } as const;
 
-const STATUS_COLORS = {
-  active: "bg-emerald-100 text-emerald-700",
-  completed: "bg-primary/10 text-primary",
-  paused: "bg-amber-100 text-amber-700",
-};
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Buenos días";
+  if (h < 19) return "Buenas tardes";
+  return "Buenas noches";
+}
+
+function dueText(d: Date | string | null) {
+  if (!d) return null;
+  const date = new Date(d);
+  if (isToday(date)) return "hoy";
+  if (isTomorrow(date)) return "mañana";
+  if (isPast(date)) return "atrasada";
+  return format(date, "d MMM", { locale: es });
+}
+
+/** Circular progress with a gel gradient stroke. */
+function Ring({ value, size = 56 }: { value: number; size?: number }) {
+  const r = (size - 8) / 2;
+  const c = 2 * Math.PI * r;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90 flex-none" aria-hidden="true">
+      <defs>
+        <linearGradient id="ring-gel" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ff6fae" />
+          <stop offset="1" stopColor="#8b5cf6" />
+        </linearGradient>
+      </defs>
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="white" strokeOpacity="0.7" strokeWidth="7" />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
+        fill="none"
+        stroke="url(#ring-gel)"
+        strokeWidth="7"
+        strokeLinecap="round"
+        strokeDasharray={c}
+        strokeDashoffset={c * (1 - Math.min(100, Math.max(0, value)) / 100)}
+        className="transition-[stroke-dashoffset] duration-700"
+      />
+    </svg>
+  );
+}
+
+function Tile({ className, children }: { className?: string; children: React.ReactNode }) {
+  return <section className={cn("glass rounded-[2rem] p-5 sm:p-6", className)}>{children}</section>;
+}
+
+function TileTitle({ children, href, action }: { children: React.ReactNode; href?: string; action?: string }) {
+  return (
+    <div className="mb-4 flex items-center justify-between gap-3">
+      <h2 className="text-lg font-bold text-ink">{children}</h2>
+      {href && (
+        <Link href={href} className="rounded-full px-3 py-1 text-sm font-semibold text-violet-700 hover:bg-white/60">
+          {action ?? "Ver todo"}
+        </Link>
+      )}
+    </div>
+  );
+}
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { data: stats, isLoading: statsLoading } = trpc.stats.dashboard.useQuery();
-  const { data: courses, isLoading: coursesLoading } = trpc.courses.list.useQuery();
-  const { data: tasks, isLoading: tasksLoading } = trpc.tasks.list.useQuery();
+  const utils = trpc.useUtils();
+  const { data: stats } = trpc.stats.dashboard.useQuery();
+  const { data: courses } = trpc.courses.list.useQuery();
+  const { data: tasks } = trpc.tasks.list.useQuery();
+  const { data: flowers } = trpc.garden.flowers.useQuery();
   const { data: achievements } = trpc.stats.achievements.useQuery();
 
-  const activeCourses = courses?.filter((c) => c.status === "active").slice(0, 3) ?? [];
-  const pendingTasks = tasks?.filter((t) => t.status !== "completed").slice(0, 5) ?? [];
-  const recentAchievements = achievements?.slice(0, 3) ?? [];
+  const completeTask = trpc.tasks.update.useMutation({
+    onSuccess: () => {
+      utils.tasks.list.invalidate();
+      utils.stats.dashboard.invalidate();
+      toast.success("Tarea completada");
+    },
+  });
 
-  const greeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return "¡Buenos días";
-    if (hour < 18) return "¡Buenas tardes";
-    return "¡Buenas noches";
-  };
+  const active = (courses ?? []).filter(c => c.status === "active");
+  const pending = (tasks ?? [])
+    .filter(t => t.status !== "completed")
+    .sort((a, b) => (a.dueDate ? new Date(a.dueDate).getTime() : Infinity) - (b.dueDate ? new Date(b.dueDate).getTime() : Infinity));
+  const name = user?.name?.split(" ")[0] || "";
+  const latestFlower = flowers?.[flowers.length - 1];
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
-      {/* Welcome header */}
-      <div className="animate-slide-in-up">
-        <div className="flex items-start justify-between flex-wrap gap-4">
-          <div>
-            <h1 className="text-2xl font-extrabold text-foreground">
-              {greeting()}, {user?.name?.split(" ")[0] || "Bloomie"}! 🌸
-            </h1>
-            <p className="text-muted-foreground mt-1 text-sm">
-              {format(new Date(), "EEEE, d 'de' MMMM 'de' yyyy", { locale: es })}
+    <div className="mx-auto max-w-7xl px-3 pt-6 sm:px-6">
+      <div className="grid auto-rows-min gap-4 lg:grid-cols-12">
+        {/* Hero */}
+        <Tile className="relative overflow-hidden lg:col-span-7 lg:row-span-2 lg:p-9">
+          <div className="relative z-10 max-w-md">
+            <p className="text-sm font-semibold text-muted-foreground">
+              {format(new Date(), "EEEE d 'de' MMMM", { locale: es })}
             </p>
-          </div>
-          <Link
-            href="/courses"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold shadow-bloom transition-bloom hover:bg-primary/90 hover:shadow-bloom-lg"
-          >
-            <Plus className="w-4 h-4" strokeWidth={2.5} />
-            Nuevo curso
-          </Link>
-        </div>
-      </div>
-
-      {/* Stats cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 stagger-children">
-        {[
-          {
-            label: "Cursos activos",
-            value: statsLoading ? "—" : stats?.activeCourses ?? 0,
-            icon: BookOpen,
-            color: "bg-lavender-light text-primary",
-            bg: "bg-white",
-          },
-          {
-            label: "Tareas pendientes",
-            value: statsLoading ? "—" : stats?.pendingTasks ?? 0,
-            icon: CheckSquare,
-            color: "bg-pink-light text-pink-500",
-            bg: "bg-white",
-          },
-          {
-            label: "Horas de estudio",
-            value: statsLoading ? "—" : `${stats?.totalHours ?? 0}h`,
-            icon: Clock,
-            color: "bg-sky-light text-sky-500",
-            bg: "bg-white",
-          },
-          {
-            label: "Racha de días",
-            value: statsLoading ? "—" : `${stats?.streak ?? 0}🔥`,
-            icon: Flame,
-            color: "bg-peach/40 text-orange-500",
-            bg: "bg-white",
-          },
-        ].map(({ label, value, icon: Icon, color, bg }) => (
-          <div key={label} className={`${bg} rounded-2xl p-4 shadow-bloom transition-bloom hover:shadow-bloom-lg hover:-translate-y-0.5`}>
-            <div className={`w-9 h-9 rounded-xl ${color} flex items-center justify-center mb-3`}>
-              <Icon className="w-4.5 h-4.5" strokeWidth={1.8} />
-            </div>
-            <p className="text-2xl font-extrabold text-foreground">{value}</p>
-            <p className="text-xs text-muted-foreground mt-0.5 font-medium">{label}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Active courses */}
-        <div className="lg:col-span-2 bg-white rounded-2xl p-5 shadow-bloom">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-bold text-foreground flex items-center gap-2">
-              <BookOpen className="w-4.5 h-4.5 text-primary" strokeWidth={1.8} />
-              Cursos activos
-            </h2>
-            <Link href="/courses" className="text-xs text-primary font-semibold flex items-center gap-1 hover:gap-2 transition-bloom">
-              Ver todos <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          {coursesLoading ? (
-            <div className="space-y-3">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-16 rounded-xl bg-muted animate-pulse" />
-              ))}
-            </div>
-          ) : activeCourses.length === 0 ? (
-            <div className="text-center py-8">
-              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
-                <BookOpen className="w-6 h-6 text-muted-foreground" strokeWidth={1.5} />
-              </div>
-              <p className="text-sm text-muted-foreground">No hay cursos activos</p>
-              <Link href="/courses" className="text-sm text-primary font-semibold mt-2 inline-block">
-                Agregar curso →
+            <h1 className="mt-2 text-4xl text-ink sm:text-5xl">
+              {greeting()}
+              {name && `, ${name}`}
+            </h1>
+            <p className="mt-4 text-[15px] leading-relaxed text-ink/70">
+              {pending.length === 0 && active.length === 0
+                ? "Tu jardín está listo para su primera semilla. Agrega el curso que estás tomando."
+                : `Tienes ${pending.length} ${pending.length === 1 ? "tarea pendiente" : "tareas pendientes"} y ${active.length} ${active.length === 1 ? "curso" : "cursos"} creciendo.`}
+            </p>
+            <div className="mt-7 flex flex-wrap gap-2">
+              <Link href="/courses" className="btn-gel px-5 py-3 text-sm">
+                <Plus className="h-4 w-4" strokeWidth={2.6} />
+                Nuevo curso
+              </Link>
+              <Link href="/stats" className="btn-glass px-5 py-3 text-sm">
+                <Clock className="h-4 w-4" />
+                Registrar estudio
               </Link>
             </div>
+          </div>
+          <Flower3D
+            variant={latestFlower ? latestFlower.flowerType - 1 : 0}
+            size={300}
+            className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 animate-float-up opacity-90 sm:-bottom-16 sm:-right-4 sm:top-auto sm:h-[300px] sm:w-[300px] sm:opacity-95 lg:-bottom-10"
+          />
+        </Tile>
+
+        {/* Small stat tiles */}
+        <div className="grid grid-cols-2 gap-4 lg:col-span-5 lg:row-span-2">
+          <Tile className="flex flex-col justify-between">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 text-white shadow-inner">
+              <Flame className="h-5 w-5" />
+            </span>
+            <div className="mt-6">
+              <p className="font-display text-5xl font-bold text-ink">{stats?.streak ?? 0}</p>
+              <p className="text-sm font-semibold text-muted-foreground">
+                {stats?.streak === 1 ? "día de racha" : "días de racha"}
+              </p>
+            </div>
+          </Tile>
+          <Tile className="flex flex-col justify-between">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-300 to-violet-400 text-white shadow-inner">
+              <Clock className="h-5 w-5" />
+            </span>
+            <div className="mt-6">
+              <p className="font-display text-5xl font-bold text-ink">
+                {stats?.totalHours ?? 0}
+                <span className="text-2xl">h</span>
+              </p>
+              <p className="text-sm font-semibold text-muted-foreground">estudiadas</p>
+            </div>
+          </Tile>
+          <Tile className="flex flex-col justify-between">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-300 to-teal-500 text-white shadow-inner">
+              <Sprout className="h-5 w-5" />
+            </span>
+            <div className="mt-6">
+              <p className="font-display text-5xl font-bold text-ink">{stats?.activeCourses ?? 0}</p>
+              <p className="text-sm font-semibold text-muted-foreground">cursos en marcha</p>
+            </div>
+          </Tile>
+          <Tile className="relative flex flex-col justify-between overflow-hidden">
+            <Flower3D variant={2} size={44} />
+            <div className="mt-6">
+              <p className="font-display text-5xl font-bold text-gel">{flowers?.length ?? 0}</p>
+              <p className="text-sm font-semibold text-muted-foreground">
+                {flowers?.length === 1 ? "flor en el jardín" : "flores en el jardín"}
+              </p>
+            </div>
+          </Tile>
+        </div>
+
+        {/* Courses */}
+        <Tile className="lg:col-span-7">
+          <TileTitle href="/courses">Creciendo ahora</TileTitle>
+          {active.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Cuando agregues un curso, aquí verás cuánto le falta para florecer.
+            </p>
           ) : (
-            <div className="space-y-3">
-              {activeCourses.map((course) => (
-                <div key={course.id} className="flex items-center gap-3 p-3 rounded-xl bg-muted/40 hover:bg-muted/70 transition-bloom">
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center text-lg flex-shrink-0"
-                    style={{ backgroundColor: `${course.color}22` }}
-                  >
-                    {course.emoji}
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {active.slice(0, 4).map(c => (
+                <li key={c.id} className="flex items-center gap-4 rounded-3xl bg-white/45 p-3 pr-4">
+                  <div className="relative">
+                    <Ring value={c.progress} />
+                    <span className="absolute inset-0 flex items-center justify-center text-xs font-extrabold text-ink">
+                      {Math.round(c.progress)}%
+                    </span>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <p className="font-semibold text-sm text-foreground truncate">{course.name}</p>
-                      <span className="text-xs font-bold text-primary flex-shrink-0">{Math.round(course.progress)}%</span>
-                    </div>
-                    <div className="progress-bloom">
-                      <Progress value={course.progress} className="h-1.5" />
-                    </div>
-                    {course.category && (
-                      <p className="text-xs text-muted-foreground mt-1">{course.category}</p>
-                    )}
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-ink">{c.name}</p>
+                    <p className="truncate text-sm text-muted-foreground">{c.category || "Sin categoría"}</p>
                   </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Tile>
+
+        {/* Tasks */}
+        <Tile className="lg:col-span-5">
+          <TileTitle href="/tasks">Para hacer</TileTitle>
+          {pending.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No tienes tareas pendientes.</p>
+          ) : (
+            <ul className="space-y-2">
+              {pending.slice(0, 5).map(t => {
+                const due = dueText(t.dueDate);
+                return (
+                  <li key={t.id} className="flex items-center gap-3 rounded-2xl bg-white/45 px-3 py-2.5">
+                    <button
+                      onClick={() => completeTask.mutate({ id: t.id, status: "completed" })}
+                      className="flex h-6 w-6 flex-none items-center justify-center rounded-full border-2 border-violet-300 bg-white/70 text-transparent transition-colors hover:border-violet-500 hover:text-violet-500"
+                      aria-label={`Completar ${t.title}`}
+                    >
+                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                    </button>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[15px] font-semibold text-ink">{t.title}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {LABEL_NAMES[t.label]}
+                        {due && (
+                          <span className={cn("ml-2 font-semibold", due === "atrasada" || due === "hoy" ? "text-rose-600" : "text-violet-700")}>
+                            {due}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    {t.priority === "high" && <span className="h-2 w-2 flex-none rounded-full bg-rose-500" title="Prioridad alta" />}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Tile>
+
+        {/* Garden preview */}
+        <Tile className="relative overflow-hidden lg:col-span-8">
+          <TileTitle href="/garden" action="Abrir jardín">
+            Tu jardín
+          </TileTitle>
+          {(flowers ?? []).length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Marca un curso como completado y su flor aparecerá aquí.
+            </p>
+          ) : (
+            <div className="-mx-2 flex items-end gap-1 overflow-x-auto pb-1">
+              {(flowers ?? []).slice(-7).map((f, i) => (
+                <div key={f.id} className="flex w-24 flex-none flex-col items-center" title={f.courseName}>
+                  <StemFlower variant={f.flowerType - 1} height={90 + ((f.id * 37) % 40)} r={22} lean={i % 2 ? 6 : -6} />
+                  <p className="mt-1 w-full truncate text-center text-xs font-semibold text-ink/80">{f.courseName}</p>
                 </div>
               ))}
             </div>
           )}
-        </div>
+        </Tile>
 
-        {/* Right column */}
-        <div className="space-y-4">
-          {/* Pending tasks */}
-          <div className="bg-white rounded-2xl p-5 shadow-bloom">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-bold text-foreground flex items-center gap-2">
-                <CheckSquare className="w-4.5 h-4.5 text-pink-500" strokeWidth={1.8} />
-                Tareas pendientes
-              </h2>
-              <Link href="/tasks" className="text-xs text-primary font-semibold flex items-center gap-1 hover:gap-2 transition-bloom">
-                Ver todas <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            {tasksLoading ? (
-              <div className="space-y-2">
-                {[1, 2, 3].map((i) => <div key={i} className="h-10 rounded-lg bg-muted animate-pulse" />)}
-              </div>
-            ) : pendingTasks.length === 0 ? (
-              <div className="text-center py-4">
-                <p className="text-sm text-muted-foreground">¡Todo al día! 🎉</p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {pendingTasks.map((task) => (
-                  <div key={task.id} className="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-muted/40 transition-bloom">
-                    <div className={cn("w-2 h-2 rounded-full mt-1.5 flex-shrink-0", {
-                      "bg-red-400": task.priority === "high",
-                      "bg-amber-400": task.priority === "medium",
-                      "bg-emerald-400": task.priority === "low",
-                    })} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-foreground truncate">{task.title}</p>
-                      <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className={cn("text-xs px-1.5 py-0.5 rounded-md font-medium", LABEL_COLORS[task.label])}>
-                          {LABEL_NAMES[task.label]}
-                        </span>
-                        {task.dueDate && (
-                          <span className="text-xs text-muted-foreground">
-                            {format(new Date(task.dueDate), "d MMM", { locale: es })}
-                          </span>
-                        )}
-                      </div>
-                    </div>
+        {/* Achievements */}
+        <Tile className="lg:col-span-4">
+          <TileTitle href="/stats">Logros</TileTitle>
+          {(achievements ?? []).length === 0 ? (
+            <p className="text-sm text-muted-foreground">Tu primer logro llega al terminar un curso.</p>
+          ) : (
+            <ul className="space-y-2">
+              {(achievements ?? []).slice(0, 3).map(a => (
+                <li key={a.id} className="flex items-center gap-3 rounded-2xl bg-white/45 px-3 py-2.5">
+                  <span className="text-xl" aria-hidden="true">{a.icon}</span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-ink">{a.description ?? a.title}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {format(new Date(a.earnedAt), "d 'de' MMMM", { locale: es })}
+                    </p>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Recent achievements */}
-          <div className="bg-white rounded-2xl p-5 shadow-bloom">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-bold text-foreground flex items-center gap-2">
-                <TrendingUp className="w-4.5 h-4.5 text-amber-500" strokeWidth={1.8} />
-                Logros recientes
-              </h2>
-              <Link href="/stats" className="text-xs text-primary font-semibold flex items-center gap-1 hover:gap-2 transition-bloom">
-                Ver todos <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            {recentAchievements.length === 0 ? (
-              <div className="text-center py-4">
-                <Flower2 className="w-8 h-8 text-muted-foreground mx-auto mb-2" strokeWidth={1.5} />
-                <p className="text-sm text-muted-foreground">Completa cursos para ganar logros</p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {recentAchievements.map((a) => (
-                  <div key={a.id} className="flex items-center gap-2.5 p-2.5 rounded-xl bg-amber-50/60">
-                    <span className="text-xl">{a.icon}</span>
-                    <div>
-                      <p className="text-sm font-semibold text-foreground">{a.title}</p>
-                      <p className="text-xs text-muted-foreground">{a.description}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Tile>
       </div>
     </div>
   );

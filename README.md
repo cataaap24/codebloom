@@ -2,7 +2,18 @@
 
 **Every course you finish, blooms.** CodeBloom is a web app to organize programming courses: courses, tasks, a weekly calendar, notes and code snippets, study statistics, and a digital garden where each finished course becomes a flower with its name on a plant marker. Courses still in progress grow as sprouts whose height follows their progress.
 
-Built with React 19, TypeScript, Tailwind CSS 4, tRPC, Express, MySQL and Drizzle ORM. Fully self-hosted: its own email and password auth, no third-party platform required.
+**Live:** https://cataaap24.github.io/codebloom/
+
+Built with React 19, TypeScript, Tailwind CSS 4, tRPC, Express, MySQL and Drizzle ORM. No third-party platform required.
+
+### Two ways to run it
+
+| Mode | Where | Data | Accounts |
+| ---- | ----- | ---- | -------- |
+| **Local** (`pnpm dev:local`, `pnpm build:pages`) | GitHub Pages or any static host | `localStorage` in each browser | none, just your name |
+| **Server** (`pnpm dev`, `pnpm build`) | any Node host + MySQL | MySQL | email and password |
+
+Both modes run the same tRPC routers. In local mode Vite swaps `server/db.ts` for `client/src/lib/localDb.ts` and a custom tRPC link calls the routers inside the browser, so validation and rules (flowers, achievements) behave identically. Shared gardens in local mode travel inside the link itself.
 
 ---
 
@@ -46,7 +57,9 @@ Open the app, choose **Crear cuenta**, and you are in.
 ## Scripts
 
 ```bash
-pnpm dev          # dev server with Vite HMR
+pnpm dev          # server mode: Express + Vite HMR (needs MySQL)
+pnpm dev:local    # local mode: just Vite, data in the browser
+pnpm build:pages  # static build for GitHub Pages (dist/public)
 pnpm build        # builds the client (dist/public) and the server (dist/index.js)
 pnpm start        # runs the production build
 pnpm check        # TypeScript
@@ -58,6 +71,12 @@ pnpm db:migrate   # applies pending migrations
 ---
 
 ## Deployment
+
+### GitHub Pages (local mode)
+
+Every push to `main` runs `.github/workflows/pages.yml`: tests, `pnpm build:pages`, and publishes `dist/public`. Routing uses `#/` paths so deep links work on Pages.
+
+### Node host (server mode)
 
 CodeBloom is a single Node process (Express serves the API and the built frontend), so it runs as is on any host that keeps a Node server alive, for example **Render**, **Railway** or **Fly.io**:
 
@@ -90,8 +109,9 @@ Email and password, hashed with bcrypt. A signed JWT (HS256) is stored in an `Ht
 ```
 client/src/
   pages/            Home, Login, Dashboard, Courses, Tasks, Calendar, Notes, Stats, Garden, PublicGarden
-  components/       AppLayout, Bloom (logo + flower drawings), GardenBed, ui/ (Radix-based)
-  index.css         design tokens (garden palette, type)
+  components/       AppLayout (glass bar + dock), Bloom (flowers, aurora, logo), GardenBed, ui/
+  lib/              localDb + localLink (local mode), sharedGarden, navigation
+  index.css         design tokens, glass and gel styles
 server/
   _core/            Express entry, auth routes, JWT, cookies, tRPC setup
   routers.ts        tRPC routers
@@ -104,9 +124,10 @@ shared/             constants shared by client and server
 
 ## Design
 
-- **Palette**: Pétalo `#FDF6F8` (page), Ciruela `#3A1F3D` (ink and sidebar), Orquídea `#B8437A` (actions), Hoja `#3F7D5C` (growth), Polen `#F2C94C` (streaks), Glicina `#CBB8F0`.
-- **Type**: Cherry Bomb One for the logo and page titles, Figtree for everything else, JetBrains Mono for code.
-- **Motif**: the plum "soil" runs from the sidebar to the garden bed; flowers carry plant markers with course names.
+- **Style**: liquid glass over a slowly drifting pastel aurora with a fine grain; bento dashboard; floating glass dock for navigation; glossy gradient ("gel") buttons.
+- **Palette**: ink `#2B1630`, rose `#FF9CCB`, violet `#B9A0FF`, peach `#FFC9A8`, mint `#A8E6CF`, gel gradient `#FF6FAE → #8B5CF6`.
+- **Type**: Bricolage Grotesque for headings, Figtree for text, JetBrains Mono for code.
+- **Flowers**: six glossy SVG species (rosa, glicina, durazno, nomeolvides, girasol, menta) with per-petal gradients, highlights and colored shadows. Courses in progress grow as sprouts.
 
 ---
 

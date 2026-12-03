@@ -90,4 +90,6 @@
 - [x] Migraciones: passwordHash, email único, eliminar openId
 - [x] Nueva identidad visual (paleta jardín, Cherry Bomb One + Figtree)
 - [x] Jardín rediseñado: flores con cartel por curso terminado y brotes por curso en marcha
-- [ ] Adaptar el servidor como función serverless si se quiere desplegar en Vercel
+- [x] Modo local + publicación en GitHub Pages
+- [x] Rediseño liquid glass + bento, flores 3D
+- [ ] Versión con servidor en la nube (Vercel/Render + MySQL) para sincronizar entre dispositivos

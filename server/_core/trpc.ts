@@ -5,6 +5,8 @@ import type { TrpcContext } from "./context";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
+  // The static (GitHub Pages) build runs these same routers in the browser.
+  allowOutsideOfServer: true,
 });
 
 export const router = t.router;
