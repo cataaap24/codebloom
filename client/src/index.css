@@ -39,73 +39,103 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: "Nunito", sans-serif;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cherry Bomb One", "Figtree", ui-rounded, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Named garden colors, usable as bg-orchid, text-leaf, bg-pollen/40... */
+  --color-plum: var(--plum);
+  --color-plum-soft: var(--plum-soft);
+  --color-orchid: var(--orchid);
+  --color-petal: var(--petal);
+  --color-petal-deep: var(--petal-deep);
+  --color-blush: var(--blush);
+  --color-leaf: var(--leaf);
+  --color-sprout: var(--sprout);
+  --color-pollen: var(--pollen);
+  --color-wisteria: var(--wisteria);
+  /* Legacy names the pages already use; now mapped onto the garden palette. */
+  --color-lavender: var(--wisteria);
+  --color-lavender-light: var(--wisteria-light);
+  --color-lavender-soft: var(--wisteria-light);
+  --color-pink-soft: var(--blush);
+  --color-pink-light: var(--petal-deep);
+  --color-beige: var(--petal-deep);
+  --color-beige-warm: var(--petal);
+  --color-sky-blue: var(--sky);
+  --color-sky-light: var(--sky-light);
+  --color-mint: var(--sprout);
+  --color-peach: var(--pollen-light);
 }
 
 :root {
-  /* CodeBloom Pastel Palette */
-  --background: oklch(0.98 0.008 300);
-  --foreground: oklch(0.25 0.02 280);
+  /* ── CodeBloom garden palette ─────────────────────────────────────────
+     Pétalo (page), Ciruela (ink + sidebar), Orquídea (actions),
+     Hoja (growth/success), Polen (streaks), Glicina (secondary tint). */
+  --petal: #fdf6f8;
+  --petal-deep: #f8e6ec;
+  --blush: #f7b6cf;
+  --plum: #3a1f3d;
+  --plum-soft: #5b3a5e;
+  --orchid: #b8437a;
+  --leaf: #3f7d5c;
+  --sprout: #b9dcc4;
+  --pollen: #f2c94c;
+  --pollen-light: #fbedc0;
+  --wisteria: #cbb8f0;
+  --wisteria-light: #ede6fb;
+  --sky: #9cc3e6;
+  --sky-light: #e3eff9;
 
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.25 0.02 280);
+  --background: var(--petal);
+  --foreground: var(--plum);
 
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.25 0.02 280);
+  --card: #ffffff;
+  --card-foreground: var(--plum);
+  --popover: #ffffff;
+  --popover-foreground: var(--plum);
 
-  /* Lavender primary */
-  --primary: oklch(0.68 0.12 290);
-  --primary-foreground: oklch(1 0 0);
+  --primary: var(--orchid);
+  --primary-foreground: #ffffff;
 
-  /* Soft pink secondary */
-  --secondary: oklch(0.92 0.04 340);
-  --secondary-foreground: oklch(0.35 0.06 320);
+  --secondary: var(--petal-deep);
+  --secondary-foreground: var(--plum);
 
-  /* Beige muted */
-  --muted: oklch(0.95 0.015 60);
-  --muted-foreground: oklch(0.55 0.02 280);
+  --muted: #f4ebef;
+  --muted-foreground: #7a5f78;
 
-  /* Sky blue accent */
-  --accent: oklch(0.88 0.06 220);
-  --accent-foreground: oklch(0.3 0.08 220);
+  --accent: var(--wisteria-light);
+  --accent-foreground: var(--plum);
 
-  --destructive: oklch(0.65 0.18 25);
+  --destructive: #c2410c;
 
-  --border: oklch(0.90 0.025 290);
-  --input: oklch(0.92 0.02 290);
-  --ring: oklch(0.68 0.12 290);
+  --border: #efdbe3;
+  --input: #ead3dd;
+  --ring: var(--orchid);
 
   --radius: 1rem;
 
-  /* Charts - pastel */
-  --chart-1: oklch(0.68 0.12 290);
-  --chart-2: oklch(0.78 0.10 340);
-  --chart-3: oklch(0.75 0.10 220);
-  --chart-4: oklch(0.80 0.10 60);
-  --chart-5: oklch(0.72 0.12 160);
+  --chart-1: var(--orchid);
+  --chart-2: var(--leaf);
+  --chart-3: #8f74d6;
+  --chart-4: #e0a92a;
+  --chart-5: #5b8fc4;
 
-  /* Sidebar */
-  --sidebar: oklch(0.97 0.015 290);
-  --sidebar-foreground: oklch(0.30 0.04 280);
-  --sidebar-primary: oklch(0.68 0.12 290);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.92 0.04 340);
-  --sidebar-accent-foreground: oklch(0.35 0.06 320);
-  --sidebar-border: oklch(0.90 0.025 290);
-  --sidebar-ring: oklch(0.68 0.12 290);
+  /* Sidebar is the dark plum "soil" the rest of the app grows from. */
+  --sidebar: var(--plum);
+  --sidebar-foreground: #ead9e6;
+  --sidebar-primary: var(--blush);
+  --sidebar-primary-foreground: var(--plum);
+  --sidebar-accent: var(--plum-soft);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #4c2d4f;
+  --sidebar-ring: var(--blush);
 
-  /* CodeBloom custom tokens */
-  --lavender: oklch(0.68 0.12 290);
-  --lavender-light: oklch(0.92 0.05 290);
-  --lavender-soft: oklch(0.95 0.03 290);
-  --pink-soft: oklch(0.88 0.07 340);
-  --pink-light: oklch(0.94 0.04 340);
-  --beige: oklch(0.94 0.025 60);
-  --beige-warm: oklch(0.97 0.015 60);
-  --sky-blue: oklch(0.82 0.08 220);
-  --sky-light: oklch(0.92 0.04 220);
-  --mint: oklch(0.85 0.08 160);
-  --peach: oklch(0.88 0.08 45);
+  /* kept for older class names (bg-pink-soft/30 etc.) */
+  --lavender: var(--wisteria);
+  --pink-soft: var(--blush);
+  --mint: var(--sprout);
+  --peach: var(--pollen-light);
 }
 
 @layer base {
@@ -113,8 +143,19 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground font-sans;
-    font-family: "Nunito", sans-serif;
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  /* Every page title speaks in the bubbly display face. */
+  main h1,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.005em;
+    line-height: 1.1;
+  }
+  :focus-visible {
+    outline: 2px solid var(--orchid);
+    outline-offset: 2px;
   }
   .flex {
     min-width: 0;
@@ -130,7 +171,7 @@
 
 /* Pastel gradient backgrounds */
 .bg-bloom-gradient {
-  background: linear-gradient(135deg, oklch(0.95 0.04 290) 0%, oklch(0.96 0.03 340) 50%, oklch(0.96 0.03 220) 100%);
+  background-color: var(--petal);
 }
 
 .bg-garden-gradient {
@@ -138,12 +179,13 @@
 }
 
 /* Soft card shadow */
+/* Plum-tinted, offset like a pressed flower sitting on paper. */
 .shadow-bloom {
-  box-shadow: 0 4px 20px oklch(0.68 0.12 290 / 0.12), 0 1px 4px oklch(0.68 0.12 290 / 0.06);
+  box-shadow: 0 1px 0 #efdbe3, 0 6px 18px -10px rgb(58 31 61 / 0.25);
 }
 
 .shadow-bloom-lg {
-  box-shadow: 0 8px 32px oklch(0.68 0.12 290 / 0.15), 0 2px 8px oklch(0.68 0.12 290 / 0.08);
+  box-shadow: 0 1px 0 #efdbe3, 0 14px 30px -14px rgb(58 31 61 / 0.35);
 }
 
 /* Smooth transitions */
@@ -226,8 +268,8 @@ button:active:not(:disabled) {
 }
 
 @keyframes streak-glow {
-  0%, 100% { box-shadow: 0 0 8px oklch(0.88 0.12 45 / 0.4); }
-  50% { box-shadow: 0 0 20px oklch(0.88 0.12 45 / 0.8); }
+  0%, 100% { box-shadow: 0 0 8px rgb(242 201 76 / 0.4); }
+  50% { box-shadow: 0 0 20px rgb(242 201 76 / 0.8); }
 }
 
 .animate-bloom-in {
@@ -282,27 +324,26 @@ button:active:not(:disabled) {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: oklch(0.96 0.015 290);
-  border-radius: 999px;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: oklch(0.80 0.08 290);
+  background: #e3c6d3;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.68 0.12 290);
+  background: var(--blush);
 }
 
 /* ─── Progress bar custom ─────────────────────────────────────────────────── */
 .progress-bloom [data-slot="progress-indicator"] {
-  background: linear-gradient(90deg, oklch(0.68 0.12 290), oklch(0.78 0.10 340));
+  background: linear-gradient(90deg, var(--leaf), #6fae86);
   border-radius: 999px;
 }
 
 /* ─── Code snippet styling ────────────────────────────────────────────────── */
 .code-snippet {
-  background: oklch(0.18 0.02 280);
-  color: oklch(0.92 0.04 290);
+  background: var(--plum);
+  color: #f6e4ee;
   border-radius: 0.75rem;
   font-family: "JetBrains Mono", "Fira Code", monospace;
   font-size: 0.875rem;
@@ -323,4 +364,30 @@ button:active:not(:disabled) {
     opacity: 1;
     transform: none;
   }
+}
+
+/* ─── Hero flower bed (landing) ───────────────────────────────────────── */
+@keyframes sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+@keyframes rise {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.bed-flower {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: rise 0.9s cubic-bezier(0.23, 1, 0.32, 1) both, sway 6s ease-in-out 1s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bed-flower { animation: none; }
+}
+
+/* Recharts draws SVG text, which otherwise falls back to the browser serif. */
+.recharts-text,
+.recharts-cartesian-axis-tick-value {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  fill: var(--muted-foreground);
 }

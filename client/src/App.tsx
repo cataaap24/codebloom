@@ -5,6 +5,8 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import Login from "./pages/Login";
+import PublicGarden from "./pages/PublicGarden";
 import Dashboard from "./pages/Dashboard";
 import Courses from "./pages/Courses";
 import Tasks from "./pages/Tasks";
@@ -18,6 +20,8 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/entrar" component={Login} />
+      <Route path="/jardin/:token" component={PublicGarden} />
       <Route path="/dashboard">
         <AppLayout><Dashboard /></AppLayout>
       </Route>

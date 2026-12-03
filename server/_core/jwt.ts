@@ -1,28 +1,23 @@
 import { SignJWT, jwtVerify } from "jose";
+import { ENV } from "./env";
 
-const secret = new TextEncoder().encode(process.env.JWT_SECRET || "your-secret-key-change-in-production");
+const secret = new TextEncoder().encode(ENV.jwtSecret);
 
-export async function generateSessionToken(
-  userId: number,
-  options: { email: string; name: string; expiresInMs: number }
-): Promise<string> {
-  const token = await new SignJWT({
-    userId,
-    email: options.email,
-    name: options.name,
-  })
+export type SessionPayload = { userId: number };
+
+export async function generateSessionToken(userId: number, expiresInMs: number) {
+  return new SignJWT({ userId })
     .setProtectedHeader({ alg: "HS256" })
-    .setExpirationTime(Math.floor(Date.now() / 1000) + Math.floor(options.expiresInMs / 1000))
+    .setIssuedAt()
+    .setExpirationTime(Math.floor((Date.now() + expiresInMs) / 1000))
     .sign(secret);
-
-  return token;
 }
 
-export async function verifySessionToken(token: string) {
+export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
   try {
-    const verified = await jwtVerify(token, secret);
-    return verified.payload as { userId: number; email: string; name: string };
-  } catch (error) {
+    const { payload } = await jwtVerify(token, secret, { algorithms: ["HS256"] });
+    return typeof payload.userId === "number" ? { userId: payload.userId } : null;
+  } catch {
     return null;
   }
 }

@@ -29,6 +29,20 @@
       "when": 1781894831208,
       "tag": "0003_familiar_ted_forrester",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796329472846,
+      "tag": "0004_auth_email_password",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1796329473352,
+      "tag": "0005_drop_openid",
+      "breakpoints": true
     }
   ]
 }

@@ -31,6 +31,7 @@ import {
   createPublicGarden,
   getPublicGardenByUserId,
   getPublicGardenByToken,
+  getUserById,
 } from "./db";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
@@ -380,8 +381,20 @@ const gardenRouter = router({
     .query(async ({ input }) => {
       const garden = await getPublicGardenByToken(input.shareToken);
       if (!garden) throw new TRPCError({ code: "NOT_FOUND" });
-      const flowers = await getGardenFlowersByUser(garden.userId);
-      return { flowers, userId: garden.userId };
+      const [flowers, owner] = await Promise.all([
+        getGardenFlowersByUser(garden.userId),
+        getUserById(garden.userId),
+      ]);
+      // Only what the page needs: first name and flowers, never ids or emails.
+      return {
+        ownerName: owner?.name?.split(" ")[0] || "alguien",
+        flowers: flowers.map(({ id, courseName, flowerType, bloomedAt }) => ({
+          id,
+          courseName,
+          flowerType,
+          bloomedAt,
+        })),
+      };
     }),
 });
 

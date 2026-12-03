@@ -19,6 +19,8 @@ const LABEL_COLORS = {
   practice: "bg-sky-light text-sky-600",
 };
 
+const LABEL_NAMES = { course: "Curso", project: "Proyecto", practice: "Práctica" } as const;
+
 const STATUS_COLORS = {
   active: "bg-emerald-100 text-emerald-700",
   completed: "bg-primary/10 text-primary",
@@ -200,7 +202,7 @@ export default function Dashboard() {
                       <p className="text-sm font-medium text-foreground truncate">{task.title}</p>
                       <div className="flex items-center gap-1.5 mt-0.5">
                         <span className={cn("text-xs px-1.5 py-0.5 rounded-md font-medium", LABEL_COLORS[task.label])}>
-                          {task.label}
+                          {LABEL_NAMES[task.label]}
                         </span>
                         {task.dueDate && (
                           <span className="text-xs text-muted-foreground">

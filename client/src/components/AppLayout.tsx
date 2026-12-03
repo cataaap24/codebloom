@@ -1,5 +1,5 @@
 import { useAuth } from "@/_core/hooks/useAuth";
-import { getLoginUrl } from "@/const";
+import { BloomMark, Wordmark } from "@/components/Bloom";
 import { cn } from "@/lib/utils";
 import {
   BookOpen,
@@ -29,7 +29,7 @@ const navItems = [
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, loading, isAuthenticated } = useAuth();
+  const { user, loading, isAuthenticated } = useAuth({ redirectOnUnauthenticated: true });
   const [location] = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const logoutMutation = trpc.auth.logout.useMutation({
@@ -39,35 +39,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     },
   });
 
-  if (loading) {
+  if (loading || !isAuthenticated) {
+    // Unauthenticated visitors are sent to /entrar by useAuth.
     return (
-      <div className="min-h-screen bg-bloom-gradient flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center animate-pulse-soft">
-            <Flower2 className="w-6 h-6 text-primary" />
-          </div>
-          <p className="text-muted-foreground font-medium text-sm">Cargando CodeBloom...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-bloom-gradient flex items-center justify-center p-4">
-        <div className="bg-white rounded-3xl p-8 shadow-bloom-lg max-w-sm w-full text-center animate-scale-in">
-          <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-            <Flower2 className="w-8 h-8 text-primary" />
-          </div>
-          <h2 className="text-2xl font-bold text-foreground mb-2">CodeBloom</h2>
-          <p className="text-muted-foreground text-sm mb-6">Inicia sesión para acceder a tu jardín de aprendizaje</p>
-          <a
-            href={getLoginUrl()}
-            className="inline-flex items-center justify-center w-full py-3 px-6 rounded-2xl bg-primary text-white font-semibold text-sm transition-bloom hover:bg-primary/90 hover:shadow-bloom"
-          >
-            Iniciar sesión
-          </a>
-        </div>
+      <div className="min-h-screen bg-petal flex items-center justify-center">
+        <BloomMark className="w-12 h-12 animate-pulse-soft" />
       </div>
     );
   }
@@ -79,31 +55,28 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const Sidebar = ({ mobile = false }: { mobile?: boolean }) => (
     <aside
       className={cn(
-        "flex flex-col h-full bg-sidebar border-r border-sidebar-border",
+        "flex flex-col h-full bg-sidebar text-sidebar-foreground",
         mobile ? "w-72" : "w-64"
       )}
     >
       {/* Logo */}
-      <div className="flex items-center gap-3 px-6 py-5 border-b border-sidebar-border">
-        <div className="w-9 h-9 rounded-xl bg-primary/15 flex items-center justify-center">
-          <Flower2 className="w-5 h-5 text-primary" />
-        </div>
-        <div>
-          <h1 className="font-extrabold text-lg text-foreground leading-none">CodeBloom</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">Tu jardín de aprendizaje</p>
-        </div>
+      <div className="flex items-center px-6 pt-7 pb-8">
+        <Link href="/dashboard" onClick={() => setSidebarOpen(false)}>
+          <Wordmark light />
+        </Link>
         {mobile && (
           <button
             onClick={() => setSidebarOpen(false)}
-            className="ml-auto p-1.5 rounded-lg hover:bg-muted transition-bloom"
+            className="ml-auto p-1.5 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent"
+            aria-label="Cerrar menú"
           >
-            <X className="w-4 h-4 text-muted-foreground" />
+            <X className="w-4 h-4" />
           </button>
         )}
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+      <nav className="flex-1 px-4 space-y-1 overflow-y-auto" aria-label="Secciones">
         {navItems.map(({ href, label, icon: Icon }) => {
           const active = location === href || (href !== "/" && location.startsWith(href));
           return (
@@ -112,42 +85,40 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               href={href}
               onClick={() => setSidebarOpen(false)}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-bloom group",
+                "flex items-center gap-3 px-4 py-2.5 rounded-full text-[15px] font-semibold transition-colors group",
                 active
-                  ? "bg-primary/12 text-primary shadow-sm"
-                  : "text-sidebar-foreground hover:bg-muted hover:text-foreground"
+                  ? "bg-blush text-plum"
+                  : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-white"
               )}
             >
               <Icon
                 className={cn(
                   "w-4.5 h-4.5 flex-shrink-0 transition-bloom",
-                  active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                  active ? "text-plum" : "text-sidebar-foreground/60 group-hover:text-white"
                 )}
                 strokeWidth={active ? 2.2 : 1.8}
               />
               {label}
-              {active && (
-                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-primary" />
-              )}
             </Link>
           );
         })}
       </nav>
 
       {/* User */}
-      <div className="px-3 py-4 border-t border-sidebar-border">
-        <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-muted/60">
-          <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-            <span className="text-xs font-bold text-primary">{initials}</span>
+      <div className="px-4 py-5 border-t border-sidebar-border">
+        <div className="flex items-center gap-3 px-2">
+          <div className="w-9 h-9 rounded-full bg-pollen flex items-center justify-center flex-shrink-0">
+            <span className="text-xs font-extrabold text-plum">{initials}</span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-foreground truncate">{user?.name || "Usuario"}</p>
-            <p className="text-xs text-muted-foreground truncate">{user?.email || ""}</p>
+            <p className="text-sm font-semibold text-white truncate">{user?.name || "Tu jardín"}</p>
+            <p className="text-xs text-sidebar-foreground/60 truncate">{user?.email || ""}</p>
           </div>
           <button
             onClick={() => logoutMutation.mutate()}
-            className="p-1.5 rounded-lg hover:bg-destructive/10 hover:text-destructive transition-bloom flex-shrink-0"
+            className="p-2 rounded-full text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-white transition-colors flex-shrink-0"
             title="Cerrar sesión"
+            aria-label="Cerrar sesión"
           >
             <LogOut className="w-4 h-4" strokeWidth={1.8} />
           </button>
@@ -170,7 +141,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             className="absolute inset-0 bg-black/30 backdrop-blur-sm"
             onClick={() => setSidebarOpen(false)}
           />
-          <div className="relative z-10 animate-slide-in-up">
+          <div className="relative z-10 h-full">
             <Sidebar mobile />
           </div>
         </div>
@@ -179,19 +150,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Mobile header */}
-        <header className="lg:hidden flex items-center gap-3 px-4 py-3 bg-sidebar border-b border-sidebar-border">
+        <header className="lg:hidden flex items-center gap-3 px-4 py-3 bg-sidebar">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="p-2 rounded-xl hover:bg-muted transition-bloom"
+            className="p-2 rounded-full text-white hover:bg-sidebar-accent"
+            aria-label="Abrir menú"
           >
-            <Menu className="w-5 h-5 text-foreground" strokeWidth={1.8} />
+            <Menu className="w-5 h-5" strokeWidth={1.8} />
           </button>
-          <div className="flex items-center gap-2">
-            <Flower2 className="w-5 h-5 text-primary" />
-            <span className="font-extrabold text-foreground">CodeBloom</span>
-          </div>
-          <div className="ml-auto w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
-            <span className="text-xs font-bold text-primary">{initials}</span>
+          <Wordmark light compact />
+          <div className="ml-auto w-8 h-8 rounded-full bg-pollen flex items-center justify-center">
+            <span className="text-xs font-extrabold text-plum">{initials}</span>
           </div>
         </header>
 

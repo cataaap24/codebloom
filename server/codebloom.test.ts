@@ -30,18 +30,17 @@ vi.mock("./db", () => ({
   getAchievementsByUser: vi.fn().mockResolvedValue([]),
   createAchievement: vi.fn().mockResolvedValue({ insertId: 1 }),
   getDashboardStats: vi.fn().mockResolvedValue({ activeCourses: 2, completedCourses: 1, pendingTasks: 3, totalHours: 5.5, streak: 2 }),
-  upsertUser: vi.fn().mockResolvedValue(undefined),
-  getUserByOpenId: vi.fn().mockResolvedValue(undefined),
+  getUserById: vi.fn().mockResolvedValue(undefined),
+  getUserByEmail: vi.fn().mockResolvedValue(undefined),
 }));
 
 function createAuthContext(): TrpcContext {
   return {
     user: {
       id: 1,
-      openId: "test-user",
       email: "test@codebloom.app",
       name: "Test Bloomie",
-      loginMethod: "manus",
+      loginMethod: "email",
       role: "user",
       createdAt: new Date(),
       updatedAt: new Date(),

@@ -1,10 +1,19 @@
+const isProduction = process.env.NODE_ENV === "production";
+const DEV_FALLBACK_SECRET = "codebloom-dev-secret-not-for-production-use";
+
+function readJwtSecret() {
+  const secret = process.env.JWT_SECRET ?? "";
+  if (secret.length >= 32) return secret;
+  if (isProduction) {
+    // Failing loudly is safer than signing real sessions with a guessable key.
+    throw new Error("JWT_SECRET must be set (at least 32 characters) in production");
+  }
+  if (secret) console.warn("[Env] JWT_SECRET is shorter than 32 characters");
+  return secret || DEV_FALLBACK_SECRET;
+}
+
 export const ENV = {
-  appId: process.env.VITE_APP_ID ?? "",
-  cookieSecret: process.env.JWT_SECRET ?? "",
+  isProduction,
   databaseUrl: process.env.DATABASE_URL ?? "",
-  oAuthServerUrl: process.env.OAUTH_SERVER_URL ?? "",
-  ownerOpenId: process.env.OWNER_OPEN_ID ?? "",
-  isProduction: process.env.NODE_ENV === "production",
-  forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
-  forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
+  jwtSecret: readJwtSecret(),
 };

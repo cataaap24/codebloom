@@ -71,7 +71,7 @@
 - [x] Agregar animación de resaltado en campos autocompletados
 - [x] Crear tabla de public_gardens en BD
 - [x] Endpoint para generar enlace público del jardín
-- [ ] Página pública para ver jardín compartido
+- [x] Página pública para ver jardín compartido (/jardin/:token)
 - [x] Botón "Compartir" en página del jardín
 - [ ] Crear tabla de reminders en BD
 - [ ] Endpoint para crear recordatorios automáticos
@@ -82,3 +82,12 @@
 - [ ] Mostrar contador de flores
 - [ ] Fondos pastel coloreados para notas
 - [ ] Selector de color pastel en notas
+
+
+## Iteración 5 - Independencia y rediseño
+- [x] App 100% autónoma: sin OAuth, storage ni analytics de terceros
+- [x] Login y registro propios con email y contraseña
+- [x] Migraciones: passwordHash, email único, eliminar openId
+- [x] Nueva identidad visual (paleta jardín, Cherry Bomb One + Figtree)
+- [x] Jardín rediseñado: flores con cartel por curso terminado y brotes por curso en marcha
+- [ ] Adaptar el servidor como función serverless si se quiere desplegar en Vercel

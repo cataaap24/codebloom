@@ -115,7 +115,7 @@ export default function Stats() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         {/* Daily study chart */}
         <div className="bg-white rounded-2xl p-5 shadow-bloom">
-          <h2 className="font-bold text-foreground mb-4">Minutos de estudio — últimos 14 días</h2>
+          <h2 className="font-bold text-foreground mb-4">Minutos de estudio en los últimos 14 días</h2>
           {(sessions ?? []).length === 0 ? (
             <div className="flex flex-col items-center justify-center h-48 text-center">
               <Clock className="w-10 h-10 text-muted-foreground mb-2" strokeWidth={1.5} />
@@ -124,14 +124,14 @@ export default function Stats() {
           ) : (
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={last14Days} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0e6ff" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#efdbe3" />
                 <XAxis dataKey="date" tick={{ fontSize: 10, fontFamily: "Nunito" }} tickLine={false} axisLine={false} />
                 <YAxis tick={{ fontSize: 10, fontFamily: "Nunito" }} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 4px 20px rgba(196,181,253,0.2)", fontFamily: "Nunito", fontSize: "12px" }}
                   formatter={(value: number) => [`${value} min`, "Estudio"]}
                 />
-                <Bar dataKey="minutos" fill="#c4b5fd" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="minutos" fill="#B8437A" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -148,14 +148,14 @@ export default function Stats() {
           ) : (
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={courseStats} layout="vertical" margin={{ top: 0, right: 20, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0e6ff" horizontal={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#efdbe3" horizontal={false} />
                 <XAxis type="number" tick={{ fontSize: 10, fontFamily: "Nunito" }} tickLine={false} axisLine={false} />
                 <YAxis dataKey="name" type="category" tick={{ fontSize: 10, fontFamily: "Nunito" }} tickLine={false} axisLine={false} width={100} />
                 <Tooltip
                   contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 4px 20px rgba(196,181,253,0.2)", fontFamily: "Nunito", fontSize: "12px" }}
                   formatter={(value: number) => [`${value}h`, "Horas"]}
                 />
-                <Bar dataKey="horas" fill="#f9a8d4" radius={[0, 6, 6, 0]} />
+                <Bar dataKey="horas" fill="#3F7D5C" radius={[0, 6, 6, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
