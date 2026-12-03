@@ -1,136 +1,131 @@
-# 🌸 CodeBloom
+<h1 align="center">CodeBloom</h1>
 
-**Every course you finish, blooms.** CodeBloom is a web app to organize programming courses: courses, tasks, a weekly calendar, notes and code snippets, study statistics, and a digital garden where each finished course becomes a flower with its name on a plant marker. Courses still in progress grow as sprouts whose height follows their progress.
+<p align="center">
+  Un organizador para tus cursos de programación donde cada curso que terminas se vuelve una flor.
+  <br />
+  <a href="https://cataaap24.github.io/codebloom/"><strong>Abrir CodeBloom</strong></a>
+</p>
 
-**Live:** https://cataaap24.github.io/codebloom/
+![Página de inicio de CodeBloom](docs/screenshots/landing.webp)
 
-Built with React 19, TypeScript, Tailwind CSS 4, tRPC, Express, MySQL and Drizzle ORM. No third-party platform required.
+Llevar la cuenta de los cursos que uno empieza (y de los que de verdad termina) se vuelve una lista larga y aburrida. CodeBloom guarda lo mismo que guardaría cualquier gestor de cursos: progreso, tareas, notas, horas de estudio. Pero además, al marcar un curso como completado, aparece una flor nueva en tu jardín con el nombre del curso. Con el tiempo el jardín crece, se llena de detalles y termina siendo un registro visual de todo lo que aprendiste.
 
-### Two ways to run it
+No hay que crear cuenta. Entras, escribes tu nombre y empiezas; los datos se quedan en tu navegador.
 
-| Mode | Where | Data | Accounts |
-| ---- | ----- | ---- | -------- |
-| **Local** (`pnpm dev:local`, `pnpm build:pages`) | GitHub Pages or any static host | `localStorage` in each browser | none, just your name |
-| **Server** (`pnpm dev`, `pnpm build`) | any Node host + MySQL | MySQL | email and password |
+## El jardín
 
-Both modes run the same tRPC routers. In local mode Vite swaps `server/db.ts` for `client/src/lib/localDb.ts` and a custom tRPC link calls the routers inside the browser, so validation and rules (flowers, achievements) behave identically. Shared gardens in local mode travel inside the link itself.
+![El jardín pasando por amanecer, día, atardecer y noche](docs/screenshots/jardin-horas.webp)
 
----
+Algunas cosas que puedes hacer ahí:
 
-## Features
+- **Cambiar la hora del día.** Empieza con la hora real, y puedes pasarlo a amanecer, día, atardecer o noche. De día hay nubes, pétalos cayendo y mariposas; de noche salen las estrellas, la luna y las luciérnagas.
+- **Tocar una flor** para abrir su carta: especie, fecha en que floreció, cuántos días tardó desde que empezaste el curso y cuántas horas le dedicaste.
+- **Ver crecer los brotes.** Los cursos que todavía estás haciendo aparecen como brotes, y su altura sigue el porcentaje de avance. Desde el 60% ya tienen botón.
+- **Tocar el pasto**, que suelta unos pétalos. No sirve para nada, pero es lindo.
 
-- **Courses**: paste a course link and the title and description are filled in for you.
-- **Tasks**: priority, due date and a label (course, project or practice).
-- **Calendar**: study sessions and deadlines for the week.
-- **Notes and snippets**: keep the code you never want to search for again.
-- **Statistics**: hours studied and day streak, computed from real study sessions.
-- **Garden**: one flower per finished course, plus a public link to share it (`/jardin/<token>`).
+![El jardín de noche, con faroles y luciérnagas](docs/screenshots/jardin-noche.webp)
 
----
+### Cartas y rarezas
 
-## Quick start
+<img src="docs/screenshots/carta.webp" alt="Carta legendaria de un curso de Algoritmos en JavaScript" width="340" align="right" />
 
-Requirements: **Node.js 20+**, **pnpm**, and **MySQL 8** (MariaDB 10.5+ also works).
+Cada flor tiene su carta, con un brillo holográfico que se mueve con el cursor. La rareza depende de las horas de estudio que registraste en ese curso:
+
+| Rareza     | Horas de estudio |
+| ---------- | ---------------- |
+| Común      | menos de 6       |
+| Rara       | de 6 a 19        |
+| Legendaria | 20 o más         |
+
+La idea es que la flor diga algo de cuánto te costó ese curso, no solo que lo terminaste.
+
+<br clear="right" />
+
+### Niveles
+
+El jardín sube de nivel según cuántas flores tiene, y en cada paso aparece algo nuevo en la escena:
+
+| Flores | Nivel             | Se desbloquea   |
+| ------ | ----------------- | --------------- |
+| 1      | Primer brote      | mariposas       |
+| 2      |                   | cerca de madera |
+| 3      | Jardín en flor    | estanque        |
+| 6      | Jardín encantado  | faroles         |
+| 10     | Jardín legendario | arcoíris        |
+
+### Herbario y jardín compartido
+
+Hay seis especies (rosa, glicina, durazno, nomeolvides, girasol y menta). El herbario muestra cuáles ya descubriste y deja las demás como siluetas.
+
+![Herbario con cuatro especies descubiertas y dos por descubrir](docs/screenshots/herbario.webp)
+
+Con el botón **Compartir** se copia un enlace a una versión pública de tu jardín, con las flores y sus cartas. Como no hay servidor, el jardín viaja dentro del mismo enlace.
+
+## El resto de la app
+
+| | |
+| --- | --- |
+| ![Inicio](docs/screenshots/dashboard.webp) | ![Cursos](docs/screenshots/cursos.webp) |
+| **Inicio.** Racha, horas, cursos en marcha y lo que tienes pendiente. Las tareas se completan desde ahí mismo. | **Cursos.** Progreso, categoría, horas y enlace. En la versión con servidor, al pegar el enlace intenta traer el título y la descripción. |
+| ![Notas y snippets](docs/screenshots/notas.webp) | ![Progreso](docs/screenshots/progreso.webp) |
+| **Notas y snippets.** Para guardar código que no quieres volver a buscar. | **Progreso.** Las horas y la racha salen de las sesiones de estudio que registras. |
+
+También hay un calendario semanal y una lista de tareas con prioridad, fecha límite y etiqueta (curso, proyecto o práctica).
+
+### En el celular
+
+![CodeBloom en el celular: inicio, jardín de noche y una carta](docs/screenshots/movil.webp)
+
+## Cómo está hecho
+
+React 19, TypeScript, Tailwind CSS 4 y tRPC en el frontend; Express, MySQL y Drizzle en el backend. El jardín es un SVG armado con componentes de React y animado con CSS y SMIL; no usa imágenes.
+
+El proyecto funciona de dos maneras:
+
+| Modo         | Comando          | Dónde viven los datos        | Cuentas             |
+| ------------ | ---------------- | ---------------------------- | ------------------- |
+| **Local**    | `pnpm dev:local` | `localStorage` del navegador | no, solo tu nombre  |
+| **Servidor** | `pnpm dev`       | MySQL                        | correo y contraseña |
+
+La versión publicada en GitHub Pages es la local. Las dos usan **los mismos routers de tRPC**: en el modo local, Vite reemplaza `server/db.ts` por `client/src/lib/localDb.ts`, y un link de tRPC propio (`client/src/lib/localLink.ts`) ejecuta los routers dentro del navegador. Así las validaciones y las reglas (crear la flor, el logro, sumar horas al curso) son las mismas en las dos versiones.
+
+## Correrlo en tu computador
+
+Necesitas Node.js 20 o más y pnpm.
 
 ```bash
 git clone https://github.com/cataaap24/codebloom.git
 cd codebloom
 pnpm install
-
-cp .env.example .env     # then fill in DATABASE_URL and JWT_SECRET
-pnpm db:migrate          # creates the tables
-pnpm dev                 # http://localhost:3000
+pnpm dev:local        # http://localhost:5173
 ```
 
-Open the app, choose **Crear cuenta**, and you are in.
-
-### Environment variables
-
-| Variable       | Required | What it is                                                   |
-| -------------- | -------- | ------------------------------------------------------------ |
-| `DATABASE_URL` | yes      | `mysql://user:password@host:3306/codebloom`                   |
-| `JWT_SECRET`   | yes      | At least 32 characters. Generate one with `openssl rand -hex 32`. The server refuses to start in production without it. |
-| `PORT`         | no       | Defaults to 3000.                                            |
-
----
-
-## Scripts
+Para la versión con servidor también necesitas MySQL 8 (o MariaDB 10.5+):
 
 ```bash
-pnpm dev          # server mode: Express + Vite HMR (needs MySQL)
-pnpm dev:local    # local mode: just Vite, data in the browser
-pnpm build:pages  # static build for GitHub Pages (dist/public)
-pnpm build        # builds the client (dist/public) and the server (dist/index.js)
-pnpm start        # runs the production build
-pnpm check        # TypeScript
-pnpm test         # Vitest
-pnpm db:generate  # creates a migration after editing drizzle/schema.ts
-pnpm db:migrate   # applies pending migrations
+cp .env.example .env  # pon DATABASE_URL y JWT_SECRET
+pnpm db:migrate
+pnpm dev              # http://localhost:3000
 ```
 
----
+Otros comandos: `pnpm test`, `pnpm check` (TypeScript), `pnpm build:pages` (sitio estático en `dist/public`) y `pnpm build` + `pnpm start` (servidor).
 
-## Deployment
+Cada push a `main` corre las pruebas y publica el sitio en GitHub Pages con `.github/workflows/pages.yml`.
 
-### GitHub Pages (local mode)
-
-Every push to `main` runs `.github/workflows/pages.yml`: tests, `pnpm build:pages`, and publishes `dist/public`. Routing uses `#/` paths so deep links work on Pages.
-
-### Node host (server mode)
-
-CodeBloom is a single Node process (Express serves the API and the built frontend), so it runs as is on any host that keeps a Node server alive, for example **Render**, **Railway** or **Fly.io**:
-
-- Build command: `pnpm install && pnpm build`
-- Start command: `pnpm start`
-- Environment: `DATABASE_URL`, `JWT_SECRET`, `NODE_ENV=production`
-- Run `pnpm db:migrate` once against the production database.
-
-For the database, any managed MySQL works (Railway MySQL, Aiven, TiDB Serverless, PlanetScale...).
-
-> Vercel only runs serverless functions, so the Express server would need to be wrapped as a function in `api/` before it can work there. `vercel.json` is kept for that future step.
-
----
-
-## Authentication
-
-Email and password, hashed with bcrypt. A signed JWT (HS256) is stored in an `HttpOnly`, `SameSite=Lax` cookie that lasts 30 days.
-
-| Method | Path                  | Body                          |
-| ------ | --------------------- | ----------------------------- |
-| POST   | `/api/auth/register`  | `{ email, password, name? }`  |
-| POST   | `/api/auth/login`     | `{ email, password }`         |
-| tRPC   | `auth.logout`         |                               |
-| tRPC   | `auth.me`             | returns the user without the password hash |
-
----
-
-## Project structure
+## Estructura
 
 ```
 client/src/
-  pages/            Home, Login, Dashboard, Courses, Tasks, Calendar, Notes, Stats, Garden, PublicGarden
-  components/       AppLayout (glass bar + dock), Bloom (flowers, aurora, logo), GardenBed, ui/
-  lib/              localDb + localLink (local mode), sharedGarden, navigation
-  index.css         design tokens, glass and gel styles
+  pages/        Home, Login, Dashboard, Courses, Tasks, Calendar, Notes, Stats, Garden, PublicGarden
+  components/   GardenScene (la escena), FlowerCard (las cartas), Bloom (flores y fondo), AppLayout, ui/
+  lib/          localDb y localLink (modo local), gardenLevels, sharedGarden
 server/
-  _core/            Express entry, auth routes, JWT, cookies, tRPC setup
-  routers.ts        tRPC routers
-  db.ts             Drizzle queries
-drizzle/            schema.ts and SQL migrations
-shared/             constants shared by client and server
+  _core/        Express, autenticación, JWT, tRPC
+  routers.ts    routers de tRPC
+  db.ts         consultas con Drizzle
+drizzle/        esquema y migraciones
 ```
 
----
+## Licencia
 
-## Design
-
-- **Style**: liquid glass over a slowly drifting pastel aurora with a fine grain; bento dashboard; floating glass dock for navigation; glossy gradient ("gel") buttons.
-- **Palette**: ink `#2B1630`, rose `#FF9CCB`, violet `#B9A0FF`, peach `#FFC9A8`, mint `#A8E6CF`, gel gradient `#FF6FAE → #8B5CF6`.
-- **Type**: Bricolage Grotesque for headings, Figtree for text, JetBrains Mono for code.
-- **Flowers**: six glossy SVG species (rosa, glicina, durazno, nomeolvides, girasol, menta) with per-petal gradients, highlights and colored shadows. Courses in progress grow as sprouts.
-
----
-
-## License
-
-MIT. Made by [@cataaap24](https://github.com/cataaap24).
+MIT. Hecho por [Catalina Pineda](https://github.com/cataaap24).

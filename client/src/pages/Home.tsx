@@ -64,7 +64,7 @@ function HeroGarden() {
 }
 
 const FEATURES = [
-  { icon: BookOpen, title: "Cursos", text: "Pega el enlace y se completan el título y la descripción.", span: "lg:col-span-2", tint: "from-rose/40" },
+  { icon: BookOpen, title: "Cursos", text: "Progreso, categoría, horas y el enlace de cada curso que estás tomando.", span: "lg:col-span-2", tint: "from-rose/40" },
   { icon: CheckSquare, title: "Tareas", text: "Prioridad, fecha límite y etiqueta.", span: "", tint: "from-violet/40" },
   { icon: CalendarDays, title: "Calendario", text: "Tu semana de estudio y tus entregas.", span: "", tint: "from-sky/50" },
   { icon: Code2, title: "Notas y snippets", text: "Guarda el código que no quieres volver a buscar.", span: "", tint: "from-peach/50" },

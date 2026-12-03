@@ -1,6 +1,7 @@
 import { trpc } from "@/lib/trpc";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { IS_LOCAL } from "@/lib/mode";
 import { BookOpen, Plus, Pencil, Trash2, CheckCircle, PauseCircle, PlayCircle, X, Search, ExternalLink, Loader2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
@@ -83,7 +84,8 @@ export default function Courses() {
 
   // Debounce para extraer metadatos
   useEffect(() => {
-    if (!watchCourseLink || !watchCourseLink.startsWith("http")) return;
+    // Reading another site's page needs the server; browsers block it in local mode.
+    if (IS_LOCAL || !watchCourseLink || !watchCourseLink.startsWith("http")) return;
 
     if (debounceTimeoutRef.current) clearTimeout(debounceTimeoutRef.current);
 

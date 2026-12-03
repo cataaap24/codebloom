@@ -1,4 +1,4 @@
-import type { BedFlower } from "@/components/GardenBed";
+import type { SceneFlower as BedFlower } from "@/components/GardenScene";
 
 /**
  * Static build only: a shared garden travels inside its own link, since

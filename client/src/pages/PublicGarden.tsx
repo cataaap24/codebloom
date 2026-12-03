@@ -1,13 +1,19 @@
 import { Aurora, Wordmark } from "@/components/Bloom";
-import { GardenBed, type BedFlower } from "@/components/GardenBed";
+import type { SceneFlower as BedFlower } from "@/components/GardenScene";
+import { FlowerCard } from "@/components/FlowerCard";
+import { GardenScene, type ScenePlant } from "@/components/GardenScene";
+import { TimeSwitch, useGardenTime } from "@/components/TimeSwitch";
+import { gardenLevel } from "@/lib/gardenLevels";
 import { REGISTER_PATH } from "@/const";
 import { IS_LOCAL } from "@/lib/mode";
 import { unpackGarden } from "@/lib/sharedGarden";
 import { trpc } from "@/lib/trpc";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "wouter";
 
 function View({ data }: { data: { ownerName: string; flowers: BedFlower[] } | null; loading?: boolean }) {
+  const [time, setTime] = useGardenTime();
+  const [selected, setSelected] = useState<ScenePlant | null>(null);
   if (!data) {
     return (
       <div className="glass rounded-[2.25rem] py-20 text-center">
@@ -17,22 +23,34 @@ function View({ data }: { data: { ownerName: string; flowers: BedFlower[] } | nu
     );
   }
   const n = data.flowers.length;
+  const level = gardenLevel(n);
   return (
     <>
-      <h1 className="px-2 text-4xl text-ink sm:text-6xl">
-        {data.ownerName ? `El jardín de ${data.ownerName}` : "Un jardín de CodeBloom"}
-      </h1>
-      <p className="mt-3 px-2 text-ink/70">
-        {n === 1 ? "1 curso de programación terminado." : `${n} cursos de programación terminados.`}
-      </p>
-      <GardenBed className="mt-8" flowers={data.flowers} />
+      <div className="flex flex-wrap items-end justify-between gap-4 px-2">
+        <div>
+          <h1 className="text-4xl text-ink sm:text-6xl">
+            {data.ownerName ? `El jardín de ${data.ownerName}` : "Un jardín de CodeBloom"}
+          </h1>
+          <p className="mt-3 text-ink/70">
+            {n === 1 ? "1 curso de programación terminado" : `${n} cursos de programación terminados`}, nivel {level.number}:{" "}
+            {level.name}. Toca una flor para ver su carta.
+          </p>
+        </div>
+        <TimeSwitch value={time} onChange={setTime} />
+      </div>
+      <GardenScene className="mt-6" flowers={data.flowers} time={time} onSelect={setSelected} />
+      <FlowerCard
+        plant={selected}
+        number={selected?.kind === "flower" ? data.flowers.findIndex(f => f.id === selected.id) + 1 : undefined}
+        onClose={() => setSelected(null)}
+      />
     </>
   );
 }
 
 function ServerGarden({ token }: { token: string }) {
   const { data, isLoading, error } = trpc.garden.getPublic.useQuery({ shareToken: token }, { retry: false });
-  if (isLoading) return <div className="glass h-[380px] animate-pulse rounded-[2.25rem]" />;
+  if (isLoading) return <div className="glass aspect-[1200/490] animate-pulse rounded-[2.25rem]" />;
   return <View data={error || !data ? null : data} />;
 }
 
