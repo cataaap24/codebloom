@@ -128,4 +128,4 @@ drizzle/        esquema y migraciones
 
 ## Licencia
 
-MIT. Hecho por [Catalina Pineda](https://github.com/cataaap24).
+MIT
